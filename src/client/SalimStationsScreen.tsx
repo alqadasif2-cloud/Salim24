@@ -629,8 +629,11 @@ const HeroMotionStage = memo(function HeroMotionStage({
               className="ss-world-img"
               src="/assets/stations-world-map.png"
               alt=""
+              width={720}
+              height={381}
               loading="eager"
-              decoding="async"
+              decoding="sync"
+              fetchPriority="high"
               referrerPolicy="no-referrer"
               onError={() => setMapFailed(true)}
             />
@@ -902,8 +905,11 @@ const HeroMotionStage = memo(function HeroMotionStage({
                 className="ss-house-img"
                 src="/assets/stations-house-3d.png"
                 alt="مركز محطات التداول الذهبي"
+                width={420}
+                height={412}
                 loading="eager"
-                decoding="async"
+                decoding="sync"
+                fetchPriority="high"
                 referrerPolicy="no-referrer"
                 onError={() => setHouseFailed(true)}
               />
@@ -1066,93 +1072,112 @@ const HeroMotionStage = memo(function HeroMotionStage({
 });
 
 /**
- * Animated Bottom Golden Wave based directly on the user's attached silk wave design
- * (`stations-bottom-wave.png`), arranged as seamless mirrored wave strips that undulate
- * smoothly and continuously while the Stations screen is open.
+ * Static, elegant architectural obsidian-gold crest at the bottom of Stations
+ * (zero continuous animations or wave strips).
  */
-const BottomCustomSilkWave = memo(function BottomCustomSilkWave() {
-  const [waveFailed, setWaveFailed] = useState(false);
-
+const BottomStationsCrest = memo(function BottomStationsCrest() {
   return (
-    <div className="ss-bottom" aria-hidden="true">
-      {!waveFailed ? (
-        <>
-          <div className="ss-wave-sway ss-wave-sway--back">
-            <div className="ss-wave-strip ss-wave-strip--back">
-              <img
-                src="/assets/stations-bottom-wave.png"
-                alt=""
-                loading="eager"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                onError={() => setWaveFailed(true)}
-              />
-              <img
-                src="/assets/stations-bottom-wave.png"
-                alt=""
-                className="ss-wave-mirror"
-                loading="eager"
-                decoding="async"
-                referrerPolicy="no-referrer"
-              />
-              <img
-                src="/assets/stations-bottom-wave.png"
-                alt=""
-                loading="eager"
-                decoding="async"
-                referrerPolicy="no-referrer"
-              />
-              <img
-                src="/assets/stations-bottom-wave.png"
-                alt=""
-                className="ss-wave-mirror"
-                loading="eager"
-                decoding="async"
-                referrerPolicy="no-referrer"
-              />
-            </div>
-          </div>
+    <div className="ss-bottom-crest" aria-hidden="true">
+      <div className="ss-bottom-crest-glow" />
+      <svg
+        className="ss-bottom-crest-svg"
+        viewBox="0 0 600 76"
+        preserveAspectRatio="xMidYMid meet"
+      >
+        <defs>
+          <linearGradient id="ssCrestWingL" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#d99a26" stopOpacity="0" />
+            <stop offset="55%" stopColor="#eab308" stopOpacity="0.42" />
+            <stop offset="100%" stopColor="#fef08a" stopOpacity="0.88" />
+          </linearGradient>
+          <linearGradient id="ssCrestWingR" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#fef08a" stopOpacity="0.88" />
+            <stop offset="45%" stopColor="#eab308" stopOpacity="0.42" />
+            <stop offset="100%" stopColor="#d99a26" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="ssCrestFacet" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#fffbeb" />
+            <stop offset="45%" stopColor="#fde047" />
+            <stop offset="100%" stopColor="#b45309" />
+          </linearGradient>
+          <radialGradient id="ssCrestOrb" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#261c0a" />
+            <stop offset="72%" stopColor="#120d05" />
+            <stop offset="100%" stopColor="#050403" />
+          </radialGradient>
+        </defs>
 
-          <div className="ss-wave-sway ss-wave-sway--front">
-            <div className="ss-wave-strip ss-wave-strip--front">
-              <img
-                src="/assets/stations-bottom-wave.png"
-                alt=""
-                loading="eager"
-                decoding="async"
-                referrerPolicy="no-referrer"
-              />
-              <img
-                src="/assets/stations-bottom-wave.png"
-                alt=""
-                className="ss-wave-mirror"
-                loading="eager"
-                decoding="async"
-                referrerPolicy="no-referrer"
-              />
-              <img
-                src="/assets/stations-bottom-wave.png"
-                alt=""
-                loading="eager"
-                decoding="async"
-                referrerPolicy="no-referrer"
-              />
-              <img
-                src="/assets/stations-bottom-wave.png"
-                alt=""
-                className="ss-wave-mirror"
-                loading="eager"
-                decoding="async"
-                referrerPolicy="no-referrer"
-              />
-            </div>
-          </div>
+        {/* Left & Right architectural horizon wings */}
+        <path
+          d="M 28,38 L 195,38 L 222,28 L 266,28"
+          fill="none"
+          stroke="url(#ssCrestWingL)"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />
+        <path
+          d="M 74,45 L 208,45 L 230,38 L 264,38"
+          fill="none"
+          stroke="url(#ssCrestWingL)"
+          strokeOpacity="0.55"
+          strokeWidth="1"
+          strokeLinecap="round"
+        />
+        <path
+          d="M 572,38 L 405,38 L 378,28 L 334,28"
+          fill="none"
+          stroke="url(#ssCrestWingR)"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />
+        <path
+          d="M 526,45 L 392,45 L 370,38 L 336,38"
+          fill="none"
+          stroke="url(#ssCrestWingR)"
+          strokeOpacity="0.55"
+          strokeWidth="1"
+          strokeLinecap="round"
+        />
 
-          <div className="ss-wave-glint" />
-        </>
-      ) : (
-        <div className="ss-wave-fallback" />
-      )}
+        {/* Milestone diamond accents */}
+        <polygon points="154,38 158,34 162,38 158,42" fill="#fbbf24" fillOpacity="0.55" />
+        <polygon points="222,28 226,24 230,28 226,32" fill="#fde047" fillOpacity="0.82" />
+        <polygon points="370,28 374,24 378,28 374,32" fill="#fde047" fillOpacity="0.82" />
+        <polygon points="438,38 442,34 446,38 442,42" fill="#fbbf24" fillOpacity="0.55" />
+
+        {/* Central obsidian-gold medallion & faceted diamond emblem */}
+        <circle
+          cx="300"
+          cy="35"
+          r="21"
+          fill="url(#ssCrestOrb)"
+          stroke="#fbbf24"
+          strokeOpacity="0.58"
+          strokeWidth="1.35"
+        />
+        <circle
+          cx="300"
+          cy="35"
+          r="15.5"
+          fill="none"
+          stroke="#fef08a"
+          strokeOpacity="0.34"
+          strokeWidth="0.9"
+        />
+        <polygon
+          points="300,22 311,35 300,48 289,35"
+          fill="url(#ssCrestFacet)"
+          stroke="#fffbeb"
+          strokeOpacity="0.6"
+          strokeWidth="0.8"
+        />
+        <polygon
+          points="300,26 306,35 300,44 294,35"
+          fill="#1b1407"
+          fillOpacity="0.45"
+        />
+        <circle cx="300" cy="35" r="2.2" fill="#fffbeb" />
+      </svg>
     </div>
   );
 });
@@ -1570,7 +1595,7 @@ export function SalimStationsScreen(props: StationsScreenProps) {
         </div>
       </div>
 
-      <BottomCustomSilkWave />
+      <BottomStationsCrest />
     </section>
   );
 }

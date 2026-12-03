@@ -314,20 +314,6 @@ function triggerLightHaptic(lastHapticAtRef: React.MutableRefObject<number>, red
   } catch {}
 }
 
-function getLayoutDirection(el: HTMLElement | null): 'rtl' | 'ltr' {
-  try {
-    if (el && typeof window.getComputedStyle === 'function') {
-      const dir = window.getComputedStyle(el).direction;
-      if (dir === 'ltr' || dir === 'rtl') return dir;
-    }
-    if (typeof document !== 'undefined') {
-      const docDir = document.documentElement.getAttribute('dir') || document.body.getAttribute('dir');
-      if (docDir === 'ltr') return 'ltr';
-    }
-  } catch {}
-  return 'rtl';
-}
-
 function NavIcon({
   children,
   bouncing,
@@ -383,14 +369,11 @@ function SalimBottomNavInner({
   }>({ left: 0, width: 0, visible: false, animate: false });
 
   const prevActiveRef = useRef<string | null>(null);
-  const prevIndexRef = useRef<number>(-1);
   const seqRef = useRef(0);
   const rippleTimerRef = useRef<number | null>(null);
   const tapFxTimerRef = useRef<number | null>(null);
   const pulseTimerRef = useRef<number | null>(null);
-  const stageEnterTimerRef = useRef<number | null>(null);
   const pressReleaseTimerRef = useRef<number | null>(null);
-  const stageToggleRef = useRef<boolean>(false);
   const inputHandledRef = useRef<{ key: string; time: number }>({ key: '', time: 0 });
   const lastFxTriggerRef = useRef<{ key: string; time: number }>({ key: '', time: 0 });
   const lastHapticAtRef = useRef<number>(0);
@@ -467,22 +450,16 @@ function SalimBottomNavInner({
     };
   }, []);
 
-  // Trigger subtle light pulse + non-destructive Fade/Slide stage transition on section switch
+  // Trigger subtle light pulse on active nav item when section switches (stage renders immediately without fade/offset)
   useEffect(() => {
-    const activeIndex = visibleItems.findIndex((it) => it.canonical === activeCanonical);
-
     if (prevActiveRef.current === null) {
       prevActiveRef.current = activeCanonical;
-      prevIndexRef.current = activeIndex;
       return;
     }
 
     if (prevActiveRef.current !== activeCanonical) {
-      const prevIdx = prevIndexRef.current;
       prevActiveRef.current = activeCanonical;
-      prevIndexRef.current = activeIndex;
 
-      // Always keep a gentle selection pulse even on basic tier (suppressed only when reduced-motion is ON)
       if (!motionCap.reducedMotion) {
         const nextSeq = ++seqRef.current;
         setPulseState({ key: activeCanonical, seq: nextSeq });
@@ -490,61 +467,15 @@ function SalimBottomNavInner({
         pulseTimerRef.current = window.setTimeout(() => {
           setPulseState(null);
         }, 500);
-
-        // Animate the existing content stage without unmounting or losing React state
-        const stageEl = dockWrapRef.current?.previousElementSibling as HTMLElement | null;
-        if (stageEl) {
-          stageEl.classList.remove(
-            'salim-stage-enter-next-a',
-            'salim-stage-enter-next-b',
-            'salim-stage-enter-prev-a',
-            'salim-stage-enter-prev-b',
-            'salim-stage-enter-fade-a',
-            'salim-stage-enter-fade-b'
-          );
-          stageToggleRef.current = !stageToggleRef.current;
-          const dir = getLayoutDirection(navRef.current);
-          const isIndexHigher = prevIdx === -1 || activeIndex === -1 || activeIndex >= prevIdx;
-          const visualNext = dir === 'rtl' ? isIndexHigher : !isIndexHigher;
-
-          const enterClass =
-            motionCap.tier === 'basic'
-              ? stageToggleRef.current
-                ? 'salim-stage-enter-fade-a'
-                : 'salim-stage-enter-fade-b'
-              : visualNext
-                ? stageToggleRef.current
-                  ? 'salim-stage-enter-next-a'
-                  : 'salim-stage-enter-next-b'
-                : stageToggleRef.current
-                  ? 'salim-stage-enter-prev-a'
-                  : 'salim-stage-enter-prev-b';
-
-          void stageEl.offsetWidth;
-          stageEl.classList.add(enterClass);
-
-          if (stageEnterTimerRef.current) window.clearTimeout(stageEnterTimerRef.current);
-          stageEnterTimerRef.current = window.setTimeout(() => {
-            stageEl.classList.remove(
-              'salim-stage-enter-next-a',
-              'salim-stage-enter-next-b',
-              'salim-stage-enter-prev-a',
-              'salim-stage-enter-prev-b',
-              'salim-stage-enter-fade-a',
-              'salim-stage-enter-fade-b'
-            );
-          }, 250);
-        }
       }
     }
-  }, [activeCanonical, visibleKeySig, motionCap.reducedMotion, motionCap.tier]);
+  }, [activeCanonical, motionCap.reducedMotion]);
 
   useEffect(() => {
     return () => {
       if (rippleTimerRef.current) window.clearTimeout(rippleTimerRef.current);
       if (tapFxTimerRef.current) window.clearTimeout(tapFxTimerRef.current);
       if (pulseTimerRef.current) window.clearTimeout(pulseTimerRef.current);
-      if (stageEnterTimerRef.current) window.clearTimeout(stageEnterTimerRef.current);
       if (pressReleaseTimerRef.current) window.clearTimeout(pressReleaseTimerRef.current);
     };
   }, []);

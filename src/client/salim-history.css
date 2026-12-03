@@ -582,9 +582,6 @@
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.56);
   text-align: right;
   cursor: pointer;
-  will-change: transform, opacity;
-  -webkit-animation: shCardFadeIn 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation: shCardFadeIn 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
   -webkit-transition: -webkit-transform 130ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms ease;
   transition: transform 130ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms ease;
 }
@@ -799,25 +796,4 @@
   100% { opacity: 0; }
 }
 
-@-webkit-keyframes shCardFadeIn {
-  0% {
-    opacity: 0;
-    -webkit-transform: translate3d(0, 6px, 0);
-    transform: translate3d(0, 6px, 0);
-  }
-  100% {
-    opacity: 1;
-    -webkit-transform: translate3d(0, 0, 0);
-    transform: translate3d(0, 0, 0);
-  }
-}
-@keyframes shCardFadeIn {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 6px, 0);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
+

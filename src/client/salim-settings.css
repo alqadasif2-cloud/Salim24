@@ -80,9 +80,6 @@
   box-shadow:
     0 12px 30px rgba(0, 0, 0, 0.68),
     inset 0 1px 0 rgba(255, 243, 196, 0.22);
-  will-change: transform, opacity;
-  -webkit-animation: ssetRiseIn 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation: ssetRiseIn 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .sset-hero::after {
@@ -235,9 +232,6 @@
   -webkit-justify-content: space-between;
   justify-content: space-between;
   gap: 12px;
-  will-change: transform, opacity;
-  -webkit-animation: ssetRiseIn 360ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
-  animation: ssetRiseIn 360ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
 }
 
 .sset-profile-right {
@@ -541,9 +535,6 @@
   -webkit-flex-direction: column;
   flex-direction: column;
   gap: 16px;
-  will-change: transform, opacity;
-  -webkit-animation: ssetRiseIn 380ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
-  animation: ssetRiseIn 380ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
 }
 
 .sset-card-head {

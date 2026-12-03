@@ -185,6 +185,10 @@ function TradeAttachmentThumb({
       <img
         src={url}
         alt="مرفق الصفقة"
+        width={44}
+        height={44}
+        loading="eager"
+        decoding="sync"
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
       />
@@ -269,6 +273,11 @@ export function SalimHistoryScreen({
               <img
                 src={LEDGER_3D_SRC}
                 alt=""
+                width={1024}
+                height={1024}
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
                 className="sh-3d-img"
                 referrerPolicy="no-referrer"
                 onError={() => setLedgerImgErr(true)}
@@ -318,6 +327,11 @@ export function SalimHistoryScreen({
               <img
                 src={TROPHY_3D_SRC}
                 alt=""
+                width={1024}
+                height={1024}
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
                 className="sh-stat-icon-img"
                 referrerPolicy="no-referrer"
                 onError={() => setTrophyImgErr(true)}
@@ -426,6 +440,11 @@ export function SalimHistoryScreen({
               <img
                 src={LEDGER_3D_SRC}
                 alt=""
+                width={1024}
+                height={1024}
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
                 className="sh-3d-img"
                 referrerPolicy="no-referrer"
                 onError={() => setLedgerImgErr(true)}
@@ -458,7 +477,7 @@ export function SalimHistoryScreen({
       ) : (
         <>
           <div className="sh-list">
-            {filteredTrades.map((trade, index) => {
+            {filteredTrades.map((trade) => {
               const isWin = trade.type === "WIN";
               return (
                 <button
@@ -466,7 +485,6 @@ export function SalimHistoryScreen({
                   type="button"
                   onClick={() => handleSelect(trade)}
                   className={`sh-trade-card ${isWin ? "sh-trade-card--win" : "sh-trade-card--loss"}`}
-                  style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}
                 >
                   <div className="sh-trade-head">
                     <div className="sh-trade-id-group">

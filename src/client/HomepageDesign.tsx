@@ -6,7 +6,7 @@ import "./homepage-design.css";
  * while binding exclusively to real user data, texts, and callbacks from the app.
  */
 
-const HERO_GLOBE_SRC = "/assets/hero-globe-3d.png";
+const HERO_BULL_SRC = "/assets/hero-bull-3d.jpg";
 const BALANCE_COINS_SRC = "/assets/balance-card-bg.png";
 
 type DecodedAssetStatus = "pending" | "ready" | "error";
@@ -88,7 +88,7 @@ function ensureDecodedAsset(src: string): Promise<DecodedAssetStatus> {
 
 // Kick off eager fetch + decode immediately at module evaluation time
 if (typeof window !== "undefined") {
-  ensureDecodedAsset(HERO_GLOBE_SRC);
+  ensureDecodedAsset(HERO_BULL_SRC);
   ensureDecodedAsset(BALANCE_COINS_SRC);
 }
 
@@ -300,28 +300,40 @@ function TopGoldenNebula() {
   );
 }
 
-function GlobeFallbackSvg() {
+function BullSceneFallbackSvg() {
   return (
-    <svg viewBox="0 0 120 120" className="hp-globe-fallback-svg" aria-hidden="true">
+    <svg viewBox="0 0 160 118" className="hp-bull-fallback-svg" aria-hidden="true">
       <defs>
-        <radialGradient id="hpGlobeSphereGrad" cx="34%" cy="28%" r="72%">
-          <stop offset="0" stopColor="#fff4b8" stopOpacity="0.45" />
-          <stop offset="0.38" stopColor="#ffb71c" stopOpacity="0.28" />
-          <stop offset="0.82" stopColor="#3a2002" stopOpacity="0.92" />
-          <stop offset="1" stopColor="#080400" stopOpacity="0.98" />
-        </radialGradient>
+        <linearGradient id="hpBullGoldGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fff7c8" />
+          <stop offset="0.45" stopColor="#ffd149" />
+          <stop offset="1" stopColor="#b46304" />
+        </linearGradient>
+        <linearGradient id="hpCandleGold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff4b8" />
+          <stop offset="1" stopColor="#d98200" />
+        </linearGradient>
       </defs>
-      <circle cx="60" cy="60" r="56" fill="url(#hpGlobeSphereGrad)" stroke="#ffd662" strokeWidth="1.4" strokeOpacity="0.72" />
-      <ellipse cx="60" cy="60" rx="34" ry="56" fill="none" stroke="#ffd258" strokeWidth="0.9" strokeOpacity="0.48" />
-      <ellipse cx="60" cy="60" rx="16" ry="56" fill="none" stroke="#ffe48d" strokeWidth="0.8" strokeOpacity="0.38" />
-      <ellipse cx="60" cy="60" rx="56" ry="18" fill="none" stroke="#ffd258" strokeWidth="0.9" strokeOpacity="0.48" />
-      <path d="M12 40 Q 60 52 108 40" fill="none" stroke="#ffe48d" strokeWidth="0.8" strokeOpacity="0.36" />
-      <path d="M12 80 Q 60 68 108 80" fill="none" stroke="#ffe48d" strokeWidth="0.8" strokeOpacity="0.36" />
+      {/* Ascending golden candlesticks */}
+      <line x1="28" y1="54" x2="28" y2="96" stroke="#fbbf24" strokeWidth="1.6" strokeOpacity="0.6" />
+      <rect x="23" y="64" width="10" height="24" rx="2" fill="url(#hpCandleGold)" opacity="0.72" />
+      <line x1="45" y1="40" x2="45" y2="92" stroke="#fde68a" strokeWidth="1.6" strokeOpacity="0.7" />
+      <rect x="40" y="50" width="10" height="32" rx="2" fill="url(#hpCandleGold)" opacity="0.82" />
+      <line x1="62" y1="24" x2="62" y2="86" stroke="#fffbeb" strokeWidth="1.8" strokeOpacity="0.82" />
+      <rect x="57" y="34" width="10" height="38" rx="2" fill="url(#hpCandleGold)" opacity="0.9" />
+      {/* Sculpted Golden Bull silhouette */}
+      <path
+        d="M58 86 C64 70 76 58 92 56 L108 48 C113 40 120 35 129 33 C124 38 122 43 123 47 C129 44 135 42 141 44 C136 49 133 55 133 61 C127 68 119 72 115 80 L118 96 L107 96 L104 82 L88 82 L84 96 L72 96 L75 84 L62 96 L52 96 Z"
+        fill="url(#hpBullGoldGrad)"
+      />
+      {/* Stacked coins accent */}
+      <ellipse cx="136" cy="91" rx="14" ry="4.5" fill="url(#hpBullGoldGrad)" />
+      <ellipse cx="136" cy="86" rx="14" ry="4.5" fill="#fff4b8" />
     </svg>
   );
 }
 
-function GoldenGlobe3D({
+function GoldenBullShowcase({
   status,
   onError,
 }: {
@@ -329,81 +341,31 @@ function GoldenGlobe3D({
   onError: () => void;
 }) {
   const showFallback = status === "error";
-  const isDecodedReady = status === "ready";
 
   return (
-    <div className="hp-hero-globe" aria-hidden="true">
-      <span className="hp-globe-aura" />
-      <svg className="hp-globe-orbits hp-globe-orbits-back" viewBox="0 0 160 160" aria-hidden="true">
-        <defs>
-          <linearGradient id="hpGlobeRingBack" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#ffcf4f" stopOpacity="0.12" />
-            <stop offset="0.5" stopColor="#ffe58e" stopOpacity="0.55" />
-            <stop offset="1" stopColor="#d98700" stopOpacity="0.14" />
-          </linearGradient>
-        </defs>
-        <ellipse
-          cx="80"
-          cy="80"
-          rx="72"
-          ry="24"
-          transform="rotate(-22 80 80)"
-          fill="none"
-          stroke="url(#hpGlobeRingBack)"
-          strokeWidth="1.2"
-        />
-      </svg>
-
-      <div className="hp-globe-sphere">
+    <div className="hp-hero-bull-stage" aria-hidden="true">
+      <span className="hp-hero-bull-aura" />
+      <div className="hp-hero-bull-frame">
         {!showFallback ? (
           <img
-            src={HERO_GLOBE_SRC}
+            src={HERO_BULL_SRC}
             alt=""
-            width={304}
-            height={304}
+            width={1200}
+            height={896}
             loading="eager"
             decoding="sync"
             fetchPriority="high"
             draggable={false}
-            className="hp-globe-img"
-            style={{ visibility: isDecodedReady ? "visible" : "hidden" }}
+            className="hp-bull-img"
             referrerPolicy="no-referrer"
             onError={onError}
           />
         ) : (
-          <GlobeFallbackSvg />
+          <BullSceneFallbackSvg />
         )}
-        <span className="hp-globe-sheen" />
+        <span className="hp-hero-bull-vignette" />
       </div>
-
-      <svg className="hp-globe-orbits hp-globe-orbits-front" viewBox="0 0 160 160" aria-hidden="true">
-        <defs>
-          <linearGradient id="hpGlobeRingFront" x1="0" y1="0" x2="1" y2="0.4">
-            <stop offset="0" stopColor="#ffa914" stopOpacity="0.06" />
-            <stop offset="0.32" stopColor="#ffe798" stopOpacity="0.85" />
-            <stop offset="0.55" stopColor="#fff9d6" stopOpacity="0.98" />
-            <stop offset="0.78" stopColor="#ffc12e" stopOpacity="0.7" />
-            <stop offset="1" stopColor="#8a4b00" stopOpacity="0.06" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M 13 94 A 72 24 -22 0 0 147 66"
-          fill="none"
-          stroke="url(#hpGlobeRingFront)"
-          strokeWidth="1.65"
-          strokeLinecap="round"
-        />
-        <path
-          d="M 16 58 A 68 20 18 0 0 144 102"
-          fill="none"
-          stroke="url(#hpGlobeRingFront)"
-          strokeWidth="1.15"
-          strokeLinecap="round"
-          opacity="0.72"
-        />
-        <circle cx="118" cy="108" r="2.2" fill="#fff7c8" />
-        <circle cx="38" cy="48" r="1.7" fill="#ffd966" />
-      </svg>
+      <span className="hp-hero-bull-pedestal" />
     </div>
   );
 }
@@ -819,10 +781,10 @@ export default function HomepageDesign({
   const pressTimerRef = useRef<number | null>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [coinsImgFailed, setCoinsImgFailed] = useState(false);
-  const [globeImgFailed, setGlobeImgFailed] = useState(false);
-  const globeDecodeStatus = useDecodedAsset(HERO_GLOBE_SRC);
+  const [bullImgFailed, setBullImgFailed] = useState(false);
+  const bullDecodeStatus = useDecodedAsset(HERO_BULL_SRC);
   const coinsDecodeStatus = useDecodedAsset(BALANCE_COINS_SRC);
-  const effectiveGlobeStatus: DecodedAssetStatus = globeImgFailed ? "error" : globeDecodeStatus;
+  const effectiveBullStatus: DecodedAssetStatus = bullImgFailed ? "error" : bullDecodeStatus;
   const effectiveCoinsStatus: DecodedAssetStatus = coinsImgFailed ? "error" : coinsDecodeStatus;
 
   useEffect(() => {
@@ -888,11 +850,11 @@ export default function HomepageDesign({
 
       <header className="hp-hero">
         <TopGoldenNebula />
-        <GoldenGlobe3D
-          status={effectiveGlobeStatus}
+        <GoldenBullShowcase
+          status={effectiveBullStatus}
           onError={() => {
-            decodedAssetStatus.set(HERO_GLOBE_SRC, "error");
-            setGlobeImgFailed(true);
+            decodedAssetStatus.set(HERO_BULL_SRC, "error");
+            setBullImgFailed(true);
           }}
         />
         <button
@@ -984,7 +946,6 @@ export default function HomepageDesign({
               fetchPriority="high"
               draggable={false}
               className="hp-balance-bg-img"
-              style={{ visibility: effectiveCoinsStatus === "ready" ? "visible" : "hidden" }}
               referrerPolicy="no-referrer"
               onError={() => {
                 decodedAssetStatus.set(BALANCE_COINS_SRC, "error");

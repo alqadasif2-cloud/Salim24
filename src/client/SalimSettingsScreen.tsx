@@ -137,6 +137,10 @@ function SettingsAvatar({
     <img
       src={src}
       alt={displayName}
+      width={112}
+      height={112}
+      loading="eager"
+      decoding="sync"
       referrerPolicy="no-referrer"
       onError={() => setSrc("/app-icon.png")}
     />
@@ -234,6 +238,11 @@ export function SalimSettingsScreen({
             <img
               src={GEAR_3D_SRC}
               alt=""
+              width={1024}
+              height={1024}
+              loading="eager"
+              decoding="sync"
+              fetchPriority="high"
               className="sset-3d-img"
               referrerPolicy="no-referrer"
               onError={() => setGearErr(true)}
@@ -350,6 +359,11 @@ export function SalimSettingsScreen({
               <img
                 src={CAPITAL_3D_SRC}
                 alt=""
+                width={1024}
+                height={1024}
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
                 className="sset-3d-img"
                 referrerPolicy="no-referrer"
                 onError={() => setCapErr(true)}
@@ -472,6 +486,11 @@ export function SalimSettingsScreen({
                 <img
                   src={GUIDE_3D_SRC}
                   alt=""
+                  width={1024}
+                  height={1024}
+                  loading="eager"
+                  decoding="sync"
+                  fetchPriority="high"
                   className="sset-3d-img"
                   referrerPolicy="no-referrer"
                   onError={() => setGuideErr(true)}
@@ -510,6 +529,11 @@ export function SalimSettingsScreen({
                   <img
                     src={ROCKET_3D_SRC}
                     alt=""
+                    width={1024}
+                    height={1024}
+                    loading="eager"
+                    decoding="sync"
+                    fetchPriority="high"
                     className="sset-3d-img sset-3d-img--rocket"
                     referrerPolicy="no-referrer"
                     onError={() => setRocketErr(true)}
