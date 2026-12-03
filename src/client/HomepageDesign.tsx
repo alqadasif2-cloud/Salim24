@@ -271,8 +271,8 @@ function BackgroundSilkSwirls() {
 }
 
 /**
- * Modern architectural top backdrop: crisp dark-gold horizon hairline,
- * subtle prism facets, and a sleek horizontal specular sweep.
+ * Clean architectural top backdrop: soft obsidian-gold ambient light
+ * and subtle geometric facets without any moving line beneath the globe.
  */
 function TopGoldenNebula() {
   return (
@@ -284,42 +284,18 @@ function TopGoldenNebula() {
         className="hp-hero-modern-svg"
       >
         <defs>
-          <linearGradient id="hpTopLineGrad" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#f59e0b" stopOpacity="0" />
-            <stop offset="22%" stopColor="#f59e0b" stopOpacity="0.28" />
-            <stop offset="50%" stopColor="#fef08a" stopOpacity="0.72" />
-            <stop offset="78%" stopColor="#f59e0b" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
-          </linearGradient>
           <linearGradient id="hpTopFacetGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#fde68a" stopOpacity="0.16" />
-            <stop offset="50%" stopColor="#f59e0b" stopOpacity="0.06" />
+            <stop offset="0%" stopColor="#fde68a" stopOpacity="0.14" />
+            <stop offset="50%" stopColor="#f59e0b" stopOpacity="0.05" />
             <stop offset="100%" stopColor="#040302" stopOpacity="0" />
           </linearGradient>
         </defs>
 
         {/* Subtle geometric glass facets */}
-        <polygon points="0,0 165,0 92,142 0,142" fill="url(#hpTopFacetGrad)" opacity="0.48" />
-        <line x1="92" y1="0" x2="178" y2="142" stroke="#fde68a" strokeOpacity="0.08" strokeWidth="1" />
-        <line x1="158" y1="0" x2="238" y2="142" stroke="#f59e0b" strokeOpacity="0.06" strokeWidth="1" />
-
-        {/* Architectural horizon rail */}
-        <line x1="12" y1="141.5" x2="418" y2="141.5" stroke="url(#hpTopLineGrad)" strokeWidth="1.2" />
-        <line x1="118" y1="141.5" x2="218" y2="141.5" stroke="#fffbeb" strokeOpacity="0.45" strokeWidth="1.6" />
-
-        {/* Minimal precision coordinate ticks */}
-        <g stroke="#fde68a" strokeOpacity="0.24" strokeWidth="1">
-          <line x1="64" y1="138" x2="64" y2="142" />
-          <line x1="128" y1="137" x2="128" y2="142" />
-          <line x1="192" y1="138" x2="192" y2="142" />
-          <line x1="256" y1="137" x2="256" y2="142" />
-          <line x1="320" y1="138" x2="320" y2="142" />
-          <line x1="384" y1="138" x2="384" y2="142" />
-        </g>
+        <polygon points="0,0 165,0 92,142 0,142" fill="url(#hpTopFacetGrad)" opacity="0.45" />
+        <line x1="92" y1="0" x2="178" y2="142" stroke="#fde68a" strokeOpacity="0.07" strokeWidth="1" />
+        <line x1="158" y1="0" x2="238" y2="142" stroke="#f59e0b" strokeOpacity="0.05" strokeWidth="1" />
       </svg>
-      <span className="hp-hero-modern-rail">
-        <span className="hp-hero-modern-sweep" />
-      </span>
     </div>
   );
 }
@@ -761,73 +737,64 @@ function MetricCard({
 }
 
 /**
- * Modern luxury-fintech bottom horizon: sleek golden equity spline,
- * subtle architectural grid frame, and crisp traveling horizon light beam.
+ * Refined luxury-fintech bottom horizon: sculpted obsidian-gold crest medallion,
+ * symmetrical hairline wings, and quiet ambient pedestal illumination.
  */
 function GoldWaves() {
   return (
-    <div className="hp-waves hp-bottom-modern" aria-hidden="true">
-      <div className="hp-bottom-modern-frame">
-        <svg viewBox="0 0 600 96" preserveAspectRatio="none" className="hp-bottom-modern-svg">
+    <div className="hp-waves hp-bottom-horizon" aria-hidden="true">
+      <div className="hp-bottom-horizon-frame">
+        <span className="hp-bottom-horizon-glow" />
+        <svg viewBox="0 0 600 84" preserveAspectRatio="xMidYMid meet" className="hp-bottom-horizon-svg">
           <defs>
-            <linearGradient id="hpEquityArea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.18" />
-              <stop offset="55%" stopColor="#d97706" stopOpacity="0.06" />
-              <stop offset="100%" stopColor="#040302" stopOpacity="0" />
-            </linearGradient>
-            <linearGradient id="hpEquityLine" x1="0" y1="0" x2="1" y2="0">
+            <linearGradient id="hpWingLeft" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stopColor="#f59e0b" stopOpacity="0" />
-              <stop offset="18%" stopColor="#f59e0b" stopOpacity="0.45" />
-              <stop offset="50%" stopColor="#fef08a" stopOpacity="0.88" />
-              <stop offset="82%" stopColor="#f59e0b" stopOpacity="0.45" />
+              <stop offset="55%" stopColor="#f59e0b" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#fef08a" stopOpacity="0.72" />
+            </linearGradient>
+            <linearGradient id="hpWingRight" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#fef08a" stopOpacity="0.72" />
+              <stop offset="45%" stopColor="#f59e0b" stopOpacity="0.28" />
               <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
             </linearGradient>
-            <linearGradient id="hpBottomRailGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#fbbf24" stopOpacity="0" />
-              <stop offset="25%" stopColor="#fbbf24" stopOpacity="0.28" />
-              <stop offset="50%" stopColor="#fef08a" stopOpacity="0.62" />
-              <stop offset="75%" stopColor="#fbbf24" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="#fbbf24" stopOpacity="0" />
+            <linearGradient id="hpCrestFacet" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fffbeb" stopOpacity="0.92" />
+              <stop offset="50%" stopColor="#fbbf24" stopOpacity="0.78" />
+              <stop offset="100%" stopColor="#92400e" stopOpacity="0.52" />
             </linearGradient>
           </defs>
 
-          {/* Subtle horizontal architectural reference lines */}
-          <line x1="24" y1="28" x2="576" y2="28" stroke="#fde68a" strokeOpacity="0.06" strokeWidth="1" />
-          <line x1="24" y1="54" x2="576" y2="54" stroke="#fde68a" strokeOpacity="0.07" strokeWidth="1" />
+          {/* Subtle architectural horizon base */}
+          <line x1="36" y1="42" x2="262" y2="42" stroke="url(#hpWingLeft)" strokeWidth="1" />
+          <line x1="338" y1="42" x2="564" y2="42" stroke="url(#hpWingRight)" strokeWidth="1" />
 
-          {/* Vertical tick markers */}
-          <g stroke="#fde68a" strokeOpacity="0.14" strokeWidth="1">
-            <line x1="90" y1="74" x2="90" y2="80" />
-            <line x1="180" y1="72" x2="180" y2="80" />
-            <line x1="270" y1="74" x2="270" y2="80" />
-            <line x1="330" y1="74" x2="330" y2="80" />
-            <line x1="420" y1="72" x2="420" y2="80" />
-            <line x1="510" y1="74" x2="510" y2="80" />
-          </g>
+          {/* Secondary fine stepped wing accents */}
+          <line x1="112" y1="35" x2="254" y2="35" stroke="url(#hpWingLeft)" strokeWidth="0.65" opacity="0.55" />
+          <line x1="346" y1="35" x2="488" y2="35" stroke="url(#hpWingRight)" strokeWidth="0.65" opacity="0.55" />
+          <line x1="112" y1="49" x2="254" y2="49" stroke="url(#hpWingLeft)" strokeWidth="0.65" opacity="0.55" />
+          <line x1="346" y1="49" x2="488" y2="49" stroke="url(#hpWingRight)" strokeWidth="0.65" opacity="0.55" />
 
-          {/* Clean upward golden equity curve */}
-          <path
-            d="M 16 74 L 96 66 L 164 69 L 236 53 L 308 57 L 384 37 L 456 41 L 534 22 L 584 18 L 584 96 L 16 96 Z"
-            fill="url(#hpEquityArea)"
-          />
-          <polyline
-            points="16,74 96,66 164,69 236,53 308,57 384,37 456,41 534,22 584,18"
+          {/* Delicate milestone ticks */}
+          <circle cx="164" cy="42" r="1.4" fill="#fde68a" fillOpacity="0.45" />
+          <circle cx="222" cy="42" r="1.8" fill="#fef08a" fillOpacity="0.68" />
+          <circle cx="378" cy="42" r="1.8" fill="#fef08a" fillOpacity="0.68" />
+          <circle cx="436" cy="42" r="1.4" fill="#fde68a" fillOpacity="0.45" />
+
+          {/* Centered luxury faceted diamond compass crest */}
+          <circle cx="300" cy="42" r="22" fill="none" stroke="#f59e0b" strokeOpacity="0.22" strokeWidth="1" />
+          <circle cx="300" cy="42" r="15" fill="#090603" stroke="#fde68a" strokeOpacity="0.55" strokeWidth="1" />
+          <polygon
+            points="300,29 313,42 300,55 287,42"
             fill="none"
-            stroke="url(#hpEquityLine)"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            stroke="url(#hpCrestFacet)"
+            strokeWidth="1.35"
           />
-
-          {/* Subtle milestone nodes along the equity trajectory */}
-          <circle cx="236" cy="53" r="2.2" fill="#fde68a" fillOpacity="0.72" />
-          <circle cx="384" cy="37" r="2.4" fill="#fef08a" fillOpacity="0.88" />
-          <circle cx="534" cy="22" r="2.8" fill="#fffbeb" fillOpacity="0.96" />
-
-          {/* Bottom horizon hairline */}
-          <line x1="16" y1="80" x2="584" y2="80" stroke="url(#hpBottomRailGrad)" strokeWidth="1" />
+          <polygon
+            points="300,34 308,42 300,50 292,42"
+            fill="url(#hpCrestFacet)"
+            opacity="0.88"
+          />
         </svg>
-        <span className="hp-bottom-modern-sweep" />
       </div>
     </div>
   );
@@ -967,6 +934,10 @@ export default function HomepageDesign({
               <strong>{data.displayName}</strong>
             </span>
             <span className="hp-avatar-wrap">
+              <span className="hp-avatar-aura-pulse" aria-hidden="true" />
+              <span className="hp-avatar-rim-clip" aria-hidden="true">
+                <span className="hp-avatar-rim-spin" />
+              </span>
               {data.avatarUrl && !avatarFailed ? (
                 <img
                   src={data.avatarUrl}
@@ -1030,7 +1001,6 @@ export default function HomepageDesign({
           )}
           <span className="hp-balance-scrim" aria-hidden="true" />
         </div>
-        <span className="hp-pkg-fx hp-pkg-fx--balance" aria-hidden="true" />
         <div className="hp-balance-top">
           <div className="hp-balance-copy">
             <div className="hp-section-label">
@@ -1065,7 +1035,11 @@ export default function HomepageDesign({
             aria-valuemax={100}
             aria-valuenow={progress}
           >
-            <span className="hp-progress-fill" style={{ width: `${progress}%` }} />
+            <span className="hp-progress-rail-gleam" aria-hidden="true" />
+            <span className="hp-progress-fill" style={{ width: `${progress}%` }}>
+              <span className="hp-progress-beam" aria-hidden="true" />
+              <span className="hp-progress-tip" aria-hidden="true" />
+            </span>
           </div>
           <div className="hp-progress-foot">
             <strong dir="ltr">{targetText}</strong>

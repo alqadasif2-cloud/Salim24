@@ -375,7 +375,6 @@ function SalimBottomNavInner({
   const [touchRipple, setTouchRipple] = useState<TouchRippleState | null>(null);
   const [tapFxState, setTapFxState] = useState<{ key: string; seq: number } | null>(null);
   const [pulseState, setPulseState] = useState<{ key: string; seq: number } | null>(null);
-  const [rimDims, setRimDims] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
   const [indicatorPos, setIndicatorPos] = useState<{
     left: number;
     width: number;
@@ -557,11 +556,6 @@ function SalimBottomNavInner({
 
     const measureAll = (allowAnimate: boolean) => {
       const navRect = navEl.getBoundingClientRect();
-      const nw = Math.round(navEl.clientWidth || navRect.width);
-      const nh = Math.round(navEl.clientHeight || navRect.height);
-      if (nw > 40 && nh > 30) {
-        setRimDims((prev) => (prev.w === nw && prev.h === nh ? prev : { w: nw, h: nh }));
-      }
 
       const activeBtn = btnRefs.current[activeCanonical];
       if (!activeBtn) {
@@ -728,16 +722,6 @@ function SalimBottomNavInner({
   );
 
   const count = Math.max(1, visibleItems.length);
-  const showFullSvgRim =
-    motionCap.tier === 'full' && motionCap.supportsSvgDashMotion;
-  const showBalancedCssRim = !showFullSvgRim;
-  const rimReady = showFullSvgRim && rimDims.w > 40 && rimDims.h > 30;
-  const rimW = rimDims.w + 4;
-  const rimH = rimDims.h + 4;
-  const rimPad = 2;
-  const rimRw = Math.max(20, rimW - rimPad * 2);
-  const rimRh = Math.max(20, rimH - rimPad * 2);
-  const rimR = rimRh / 2;
 
   const navClassNames = [
     'salim-nav',
@@ -758,80 +742,13 @@ function SalimBottomNavInner({
         style={{ '--salim-visible-count': count } as React.CSSProperties}
         aria-label="التنقل الرئيسي"
       >
-        {/* Varying calm outer frame pulse across all tiers (opacity-only GPU layer) */}
-        <span className="salim-nav__frame-pulse" aria-hidden="true" />
-
-        {/* Ambient background gold reflection & animated border sheen clipped inside capsule */}
+        {/* Calm interior reflection clipped inside capsule (no edge/border animations) */}
         <span className="salim-nav__bg-fx" aria-hidden="true">
           <span className="salim-nav__bg-reflect salim-nav__bg-reflect--a" />
           {motionCap.tier !== 'basic' && (
             <span className="salim-nav__bg-reflect salim-nav__bg-reflect--b" />
           )}
-          <span className="salim-nav__border-sheen" />
         </span>
-
-        {/* Tier Full: SVG perimeter golden light beam */}
-        {showFullSvgRim && (
-          <span className="salim-nav__rim-host" aria-hidden="true">
-            {rimReady && (
-              <svg
-                className="salim-nav__rim-svg"
-                width={rimW}
-                height={rimH}
-                viewBox={`0 0 ${rimW} ${rimH}`}
-              >
-                <defs>
-                  <linearGradient id="salimNavRimGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#ffad00" stopOpacity="0.14" />
-                    <stop offset="40%" stopColor="#ffe28f" stopOpacity="0.92" />
-                    <stop offset="55%" stopColor="#fff9db" stopOpacity="1" />
-                    <stop offset="75%" stopColor="#ffc629" stopOpacity="0.82" />
-                    <stop offset="100%" stopColor="#ffad00" stopOpacity="0.1" />
-                  </linearGradient>
-                </defs>
-                <rect
-                  x={rimPad}
-                  y={rimPad}
-                  width={rimRw}
-                  height={rimRh}
-                  rx={rimR}
-                  ry={rimR}
-                  fill="none"
-                  stroke="#ffba1e"
-                  strokeOpacity="0.25"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  pathLength={1000}
-                  strokeDasharray="135 365 95 405"
-                  className="salim-nav__rim-aura"
-                />
-                <rect
-                  x={rimPad}
-                  y={rimPad}
-                  width={rimRw}
-                  height={rimRh}
-                  rx={rimR}
-                  ry={rimR}
-                  fill="none"
-                  stroke="url(#salimNavRimGrad)"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  pathLength={1000}
-                  strokeDasharray="125 375 85 415"
-                  className="salim-nav__rim-core"
-                />
-              </svg>
-            )}
-          </span>
-        )}
-
-        {/* Tier Balanced (e.g., Galaxy A13 Mali-G52): pure GPU transform rim runners (no SVG paint overhead) */}
-        {showBalancedCssRim && (
-          <span className="salim-nav__rim-host salim-nav__rim-host--css" aria-hidden="true">
-            <span className="salim-nav__rim-runner salim-nav__rim-runner--top" />
-            <span className="salim-nav__rim-runner salim-nav__rim-runner--bottom" />
-          </span>
-        )}
 
         {/* Smooth sliding golden indicator under the active section */}
         {indicatorPos.visible && (
