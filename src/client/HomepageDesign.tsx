@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "./samiReactShim.ts";
+import { GoldenBullMotion } from "./GoldenBullMotion.tsx";
 import "./homepage-design.css";
 
 /**
@@ -6,7 +7,7 @@ import "./homepage-design.css";
  * while binding exclusively to real user data, texts, and callbacks from the app.
  */
 
-const HERO_BULL_SRC = "/assets/hero-bull-3d.jpg";
+const HERO_BULL_SRC = "/assets/hero-bull-right.png";
 const BALANCE_COINS_SRC = "/assets/balance-card-bg.png";
 
 type DecodedAssetStatus = "pending" | "ready" | "error";
@@ -62,10 +63,17 @@ function ensureDecodedAsset(src: string): Promise<DecodedAssetStatus> {
         return;
       }
       if (typeof img.decode === "function") {
+        const fallbackTimer = window.setTimeout(() => {
+          if (img.naturalWidth > 0) finish("ready");
+        }, 400);
         img
           .decode()
-          .then(() => finish("ready"))
+          .then(() => {
+            window.clearTimeout(fallbackTimer);
+            finish("ready");
+          })
           .catch(() => {
+            window.clearTimeout(fallbackTimer);
             finish(img.complete && img.naturalWidth > 0 ? "ready" : "error");
           });
       } else {
@@ -270,103 +278,53 @@ function BackgroundSilkSwirls() {
   return <div className="hp-background-glow" aria-hidden="true" />;
 }
 
-/**
- * Clean architectural top backdrop: soft obsidian-gold ambient light
- * and subtle geometric facets without any moving line beneath the globe.
- */
-function TopGoldenNebula() {
-  return (
-    <div className="hp-hero-modern" aria-hidden="true">
-      <div className="hp-hero-modern-ambient" />
-      <svg
-        viewBox="0 0 430 145"
-        preserveAspectRatio="none"
-        className="hp-hero-modern-svg"
-      >
-        <defs>
-          <linearGradient id="hpTopFacetGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#fde68a" stopOpacity="0.14" />
-            <stop offset="50%" stopColor="#f59e0b" stopOpacity="0.05" />
-            <stop offset="100%" stopColor="#040302" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-
-        {/* Subtle geometric glass facets */}
-        <polygon points="0,0 165,0 92,142 0,142" fill="url(#hpTopFacetGrad)" opacity="0.45" />
-        <line x1="92" y1="0" x2="178" y2="142" stroke="#fde68a" strokeOpacity="0.07" strokeWidth="1" />
-        <line x1="158" y1="0" x2="238" y2="142" stroke="#f59e0b" strokeOpacity="0.05" strokeWidth="1" />
-      </svg>
-    </div>
-  );
-}
-
 function BullSceneFallbackSvg() {
   return (
     <svg viewBox="0 0 160 118" className="hp-bull-fallback-svg" aria-hidden="true">
       <defs>
         <linearGradient id="hpBullGoldGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff7c8" />
+          <stop offset="0" stopColor="#fffbeb" />
           <stop offset="0.45" stopColor="#ffd149" />
-          <stop offset="1" stopColor="#b46304" />
-        </linearGradient>
-        <linearGradient id="hpCandleGold" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff4b8" />
-          <stop offset="1" stopColor="#d98200" />
+          <stop offset="1" stopColor="#92400e" />
         </linearGradient>
       </defs>
-      {/* Ascending golden candlesticks */}
-      <line x1="28" y1="54" x2="28" y2="96" stroke="#fbbf24" strokeWidth="1.6" strokeOpacity="0.6" />
-      <rect x="23" y="64" width="10" height="24" rx="2" fill="url(#hpCandleGold)" opacity="0.72" />
-      <line x1="45" y1="40" x2="45" y2="92" stroke="#fde68a" strokeWidth="1.6" strokeOpacity="0.7" />
-      <rect x="40" y="50" width="10" height="32" rx="2" fill="url(#hpCandleGold)" opacity="0.82" />
-      <line x1="62" y1="24" x2="62" y2="86" stroke="#fffbeb" strokeWidth="1.8" strokeOpacity="0.82" />
-      <rect x="57" y="34" width="10" height="38" rx="2" fill="url(#hpCandleGold)" opacity="0.9" />
-      {/* Sculpted Golden Bull silhouette */}
-      <path
-        d="M58 86 C64 70 76 58 92 56 L108 48 C113 40 120 35 129 33 C124 38 122 43 123 47 C129 44 135 42 141 44 C136 49 133 55 133 61 C127 68 119 72 115 80 L118 96 L107 96 L104 82 L88 82 L84 96 L72 96 L75 84 L62 96 L52 96 Z"
-        fill="url(#hpBullGoldGrad)"
-      />
-      {/* Stacked coins accent */}
-      <ellipse cx="136" cy="91" rx="14" ry="4.5" fill="url(#hpBullGoldGrad)" />
-      <ellipse cx="136" cy="86" rx="14" ry="4.5" fill="#fff4b8" />
+      {/* Dynamic leaping bull silhouette facing right */}
+      <g transform="translate(160, 0) scale(-1, 1)">
+        <path
+          d="M28 42 C25 33 29 24 36 19 C35 25 36 28 41 29 C44 23 50 18 57 16 C54 22 54 27 57 31 C76 28 100 35 113 51 L120 44 C125 49 124 57 119 60 L132 84 L119 86 L111 70 L96 72 L86 92 L74 92 L80 71 C68 72 56 66 49 58 L42 78 L31 75 L39 53 C32 51 28 47 28 42 Z"
+          fill="url(#hpBullGoldGrad)"
+        />
+      </g>
     </svg>
   );
 }
 
 function GoldenBullShowcase({
   status,
+  active,
+  heroRef,
+  settingsRef,
+  profileRef,
   onError,
 }: {
   status: DecodedAssetStatus;
+  active: boolean;
+  heroRef: React.RefObject<HTMLElement | null>;
+  settingsRef: React.RefObject<HTMLButtonElement | null>;
+  profileRef: React.RefObject<HTMLDivElement | null>;
   onError: () => void;
 }) {
-  const showFallback = status === "error";
-
   return (
-    <div className="hp-hero-bull-stage" aria-hidden="true">
-      <span className="hp-hero-bull-aura" />
-      <div className="hp-hero-bull-frame">
-        {!showFallback ? (
-          <img
-            src={HERO_BULL_SRC}
-            alt=""
-            width={1200}
-            height={896}
-            loading="eager"
-            decoding="sync"
-            fetchPriority="high"
-            draggable={false}
-            className="hp-bull-img"
-            referrerPolicy="no-referrer"
-            onError={onError}
-          />
-        ) : (
-          <BullSceneFallbackSvg />
-        )}
-        <span className="hp-hero-bull-vignette" />
-      </div>
-      <span className="hp-hero-bull-pedestal" />
-    </div>
+    <GoldenBullMotion
+      bullSrc={HERO_BULL_SRC}
+      status={status}
+      active={active}
+      heroRef={heroRef}
+      settingsRef={settingsRef}
+      profileRef={profileRef}
+      onError={onError}
+      fallbackSvg={<BullSceneFallbackSvg />}
+    />
   );
 }
 
@@ -773,12 +731,16 @@ export default function HomepageDesign({
   onOpenTarget,
   onOpenBalance,
   onAnnouncementClick,
+  active = true,
 }: HomepageDesignProps) {
   const [pageVisible, setPageVisible] = useState(
     typeof document === "undefined" ? true : !document.hidden,
   );
   const [pressedControl, setPressedControl] = useState<string | null>(null);
   const pressTimerRef = useRef<number | null>(null);
+  const heroRef = useRef<HTMLElement | null>(null);
+  const settingsRef = useRef<HTMLButtonElement | null>(null);
+  const profileRef = useRef<HTMLDivElement | null>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [coinsImgFailed, setCoinsImgFailed] = useState(false);
   const [bullImgFailed, setBullImgFailed] = useState(false);
@@ -790,8 +752,12 @@ export default function HomepageDesign({
   useEffect(() => {
     const onVisibility = () => setPageVisible(!document.hidden);
     document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("focus", onVisibility);
+    window.addEventListener("pageshow", onVisibility);
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("focus", onVisibility);
+      window.removeEventListener("pageshow", onVisibility);
       if (pressTimerRef.current) window.clearTimeout(pressTimerRef.current);
     };
   }, []);
@@ -832,7 +798,7 @@ export default function HomepageDesign({
   const remainingTrades = Math.max(0, safeMaxTrades - safeTradeCount);
   const progress =
     data.target > 0 ? Math.min(100, Math.max(0, (data.balance / data.target) * 100)) : 0;
-  const motionEnabled = pageVisible;
+  const motionEnabled = pageVisible && active;
   const announcementText = data.announcement || "ابدأ رحلة جديدة (سوف يتم تجديد 150 محطة تداول)";
   const monogramLetter = useMemo(() => {
     const src = (data.username || data.displayName || "S").trim();
@@ -848,16 +814,20 @@ export default function HomepageDesign({
     >
       <BackgroundSilkSwirls />
 
-      <header className="hp-hero">
-        <TopGoldenNebula />
+      <header ref={heroRef} className="hp-hero">
         <GoldenBullShowcase
           status={effectiveBullStatus}
+          active={motionEnabled}
+          heroRef={heroRef}
+          settingsRef={settingsRef}
+          profileRef={profileRef}
           onError={() => {
             decodedAssetStatus.set(HERO_BULL_SRC, "error");
             setBullImgFailed(true);
           }}
         />
         <button
+          ref={settingsRef}
           type="button"
           className={`hp-settings-button${pressedControl === "settings" ? " is-pressed" : ""}`}
           onTouchStart={() => triggerPress("settings")}
@@ -875,7 +845,7 @@ export default function HomepageDesign({
           <Icon name="settings" size={26} />
         </button>
 
-        <div className={`hp-profile${pressedControl === "profile" ? " is-pressed" : ""}`}>
+        <div ref={profileRef} className={`hp-profile${pressedControl === "profile" ? " is-pressed" : ""}`}>
           <button
             type="button"
             className="hp-profile-main"
