@@ -1,5 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "./samiReactShim.ts";
-import { GoldenBullMotion } from "./GoldenBullMotion.tsx";
+import React, { memo, useEffect, useMemo, useRef, useState } from "./samiReactShim.ts";
 import "./homepage-design.css";
 
 /**
@@ -7,7 +6,7 @@ import "./homepage-design.css";
  * while binding exclusively to real user data, texts, and callbacks from the app.
  */
 
-const HERO_BULL_SRC = "/assets/hero-bull-right.png";
+const WORLD_MAP_SRC = "/assets/stations-world-map.png";
 const BALANCE_COINS_SRC = "/assets/balance-card-bg.png";
 
 type DecodedAssetStatus = "pending" | "ready" | "error";
@@ -96,7 +95,7 @@ function ensureDecodedAsset(src: string): Promise<DecodedAssetStatus> {
 
 // Kick off eager fetch + decode immediately at module evaluation time
 if (typeof window !== "undefined") {
-  ensureDecodedAsset(HERO_BULL_SRC);
+  ensureDecodedAsset(WORLD_MAP_SRC);
   ensureDecodedAsset(BALANCE_COINS_SRC);
 }
 
@@ -278,55 +277,460 @@ function BackgroundSilkSwirls() {
   return <div className="hp-background-glow" aria-hidden="true" />;
 }
 
-function BullSceneFallbackSvg() {
-  return (
-    <svg viewBox="0 0 160 118" className="hp-bull-fallback-svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="hpBullGoldGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fffbeb" />
-          <stop offset="0.45" stopColor="#ffd149" />
-          <stop offset="1" stopColor="#92400e" />
-        </linearGradient>
-      </defs>
-      {/* Dynamic leaping bull silhouette facing right */}
-      <g transform="translate(160, 0) scale(-1, 1)">
-        <path
-          d="M28 42 C25 33 29 24 36 19 C35 25 36 28 41 29 C44 23 50 18 57 16 C54 22 54 27 57 31 C76 28 100 35 113 51 L120 44 C125 49 124 57 119 60 L132 84 L119 86 L111 70 L96 72 L86 92 L74 92 L80 71 C68 72 56 66 49 58 L42 78 L31 75 L39 53 C32 51 28 47 28 42 Z"
-          fill="url(#hpBullGoldGrad)"
-        />
-      </g>
-    </svg>
-  );
+type MapMotionTier = "full" | "balanced" | "basic";
+
+interface MapNodeSpec {
+  id: number;
+  cx: number;
+  cy: number;
+  r: number;
+  major?: boolean;
+  delay: string;
+  dur: string;
 }
 
-function GoldenBullShowcase({
+/** Real-continent hub coordinates aligned to 720x381 stations-world-map.png */
+const MAP_NODES: readonly MapNodeSpec[] = [
+  { id: 1, cx: 84, cy: 120, r: 2.9, delay: "0s", dur: "2.4s" },
+  { id: 2, cx: 142, cy: 134, r: 3.8, major: true, delay: "-0.6s", dur: "1.8s" },
+  { id: 3, cx: 118, cy: 162, r: 2.5, delay: "-1.3s", dur: "2.9s" },
+  { id: 4, cx: 220, cy: 256, r: 3.3, delay: "-0.4s", dur: "2.3s" },
+  { id: 5, cx: 194, cy: 312, r: 2.4, delay: "-1.8s", dur: "3.1s" },
+  { id: 6, cx: 248, cy: 56, r: 2.6, delay: "-1.1s", dur: "2.7s" },
+  { id: 7, cx: 338, cy: 102, r: 4.0, major: true, delay: "-0.2s", dur: "1.75s" },
+  { id: 8, cx: 368, cy: 114, r: 3.2, delay: "-1.5s", dur: "2.2s" },
+  { id: 9, cx: 336, cy: 134, r: 2.7, delay: "-0.9s", dur: "2.6s" },
+  { id: 10, cx: 396, cy: 132, r: 2.9, delay: "-2.1s", dur: "2.4s" },
+  { id: 11, cx: 398, cy: 162, r: 3.2, delay: "-0.5s", dur: "2.1s" },
+  { id: 12, cx: 428, cy: 174, r: 4.2, major: true, delay: "-1.0s", dur: "1.7s" },
+  { id: 13, cx: 356, cy: 184, r: 2.7, delay: "-2.4s", dur: "2.9s" },
+  { id: 14, cx: 402, cy: 266, r: 3.0, delay: "-0.8s", dur: "2.5s" },
+  { id: 15, cx: 486, cy: 178, r: 3.1, delay: "-1.6s", dur: "2.3s" },
+  { id: 16, cx: 538, cy: 218, r: 3.6, major: true, delay: "-0.3s", dur: "1.9s" },
+  { id: 17, cx: 564, cy: 156, r: 3.4, delay: "-1.4s", dur: "2.2s" },
+  { id: 18, cx: 608, cy: 138, r: 3.8, major: true, delay: "-0.7s", dur: "1.85s" },
+  { id: 19, cx: 492, cy: 98, r: 2.6, delay: "-2.0s", dur: "3.0s" },
+  { id: 20, cx: 612, cy: 290, r: 3.3, delay: "-1.0s", dur: "2.4s" },
+  { id: 21, cx: 420, cy: 96, r: 2.7, delay: "-1.7s", dur: "2.6s" },
+  { id: 22, cx: 182, cy: 206, r: 2.6, delay: "-2.2s", dur: "2.8s" },
+];
+
+interface MapFlashSpec {
+  id: string;
+  cx: number;
+  cy: number;
+  delay: string;
+  dur: string;
+}
+
+const MAP_FLASHES: readonly MapFlashSpec[] = [
+  { id: "f1", cx: 142, cy: 134, delay: "0s", dur: "3.4s" },
+  { id: "f2", cx: 338, cy: 102, delay: "-1.1s", dur: "3.0s" },
+  { id: "f3", cx: 428, cy: 174, delay: "-2.2s", dur: "2.8s" },
+  { id: "f4", cx: 608, cy: 138, delay: "-0.6s", dur: "3.2s" },
+  { id: "f5", cx: 220, cy: 256, delay: "-1.7s", dur: "3.6s" },
+  { id: "f6", cx: 538, cy: 218, delay: "-2.7s", dur: "3.1s" },
+  { id: "f7", cx: 612, cy: 290, delay: "-0.9s", dur: "3.5s" },
+];
+
+interface RouteSpec {
+  id: string;
+  x0: number;
+  y0: number;
+  cx: number;
+  cy: number;
+  x2: number;
+  y2: number;
+  d: string;
+  durSec: number;
+  phase: number;
+}
+
+const MAP_ROUTES: readonly RouteSpec[] = [
+  {
+    id: "r-na-eu",
+    x0: 142, y0: 134, cx: 240, cy: 48, x2: 338, y2: 102,
+    d: "M 142,134 Q 240,48 338,102",
+    durSec: 3.4,
+    phase: 0.05,
+  },
+  {
+    id: "r-eu-me",
+    x0: 338, y0: 102, cx: 396, cy: 108, x2: 428, y2: 174,
+    d: "M 338,102 Q 396,108 428,174",
+    durSec: 2.9,
+    phase: 0.38,
+  },
+  {
+    id: "r-me-as",
+    x0: 428, y0: 174, cx: 522, cy: 112, x2: 608, y2: 138,
+    d: "M 428,174 Q 522,112 608,138",
+    durSec: 3.6,
+    phase: 0.66,
+  },
+  {
+    id: "r-sa-af",
+    x0: 220, y0: 256, cx: 318, cy: 192, x2: 398, y2: 162,
+    d: "M 220,256 Q 318,192 398,162",
+    durSec: 4.0,
+    phase: 0.22,
+  },
+  {
+    id: "r-as-au",
+    x0: 564, y0: 156, cx: 616, cy: 218, x2: 612, y2: 290,
+    d: "M 564,156 Q 616,218 612,290",
+    durSec: 3.2,
+    phase: 0.51,
+  },
+  {
+    id: "r-me-sg",
+    x0: 428, y0: 174, cx: 492, cy: 164, x2: 538, y2: 218,
+    d: "M 428,174 Q 492,164 538,218",
+    durSec: 2.7,
+    phase: 0.81,
+  },
+];
+
+function detectHomepageMapTier(): MapMotionTier {
+  if (typeof window === "undefined") return "full";
+  const w = window as any;
+  const docEl = document.documentElement;
+  const profile = w.__samiDeviceProfile || {};
+  const totalRamMb = Number(profile.totalRamMb) || 0;
+  const memGb =
+    Number(profile.deviceMemoryGb) ||
+    Number((navigator as any).deviceMemory) ||
+    (totalRamMb ? totalRamMb / 1024 : 4);
+  const cores = Number(profile.cpuCores) || Number(navigator.hardwareConcurrency) || 4;
+  const gpuLower = String(profile.gpuRenderer || "").toLowerCase();
+
+  const isUltraOldGpu =
+    Boolean(profile.isSoftwareGpu) ||
+    gpuLower.indexOf("mali-t") !== -1 ||
+    gpuLower.indexOf("mali-4") !== -1 ||
+    gpuLower.indexOf("adreno (tm) 3") !== -1 ||
+    gpuLower.indexOf("adreno (tm) 4") !== -1 ||
+    gpuLower.indexOf("powervr") !== -1;
+
+  const isLowRam =
+    Boolean(profile.isLowRam) ||
+    (totalRamMb > 0 && totalRamMb <= 2500) ||
+    (memGb > 0 && memGb <= 2.2);
+
+  const isMidGpu =
+    Boolean(profile.isLegacyMaliOrLowGpu) ||
+    gpuLower.indexOf("mali-g52") !== -1 ||
+    gpuLower.indexOf("mali-g51") !== -1 ||
+    docEl.classList.contains("sami-gpu-safe");
+
+  if (
+    isLowRam ||
+    isUltraOldGpu ||
+    (docEl.classList.contains("sami-legacy-android") && memGb <= 3)
+  ) {
+    return "basic";
+  }
+  if (
+    isMidGpu ||
+    docEl.classList.contains("sami-legacy-android") ||
+    memGb < 5.5 ||
+    cores < 4
+  ) {
+    return "balanced";
+  }
+  return "full";
+}
+
+function quadBezierPoint(
+  x0: number,
+  y0: number,
+  cx: number,
+  cy: number,
+  x2: number,
+  y2: number,
+  u: number,
+): { x: number; y: number } {
+  const inv = 1 - u;
+  return {
+    x: inv * inv * x0 + 2 * inv * u * cx + u * u * x2,
+    y: inv * inv * y0 + 2 * inv * u * cy + u * u * y2,
+  };
+}
+
+const StationsHeroWorldMap = memo(function StationsHeroWorldMap({
   status,
   active,
-  heroRef,
-  settingsRef,
-  profileRef,
   onError,
 }: {
   status: DecodedAssetStatus;
   active: boolean;
-  heroRef: React.RefObject<HTMLElement | null>;
-  settingsRef: React.RefObject<HTMLButtonElement | null>;
-  profileRef: React.RefObject<HTMLDivElement | null>;
   onError: () => void;
 }) {
-  return (
-    <GoldenBullMotion
-      bullSrc={HERO_BULL_SRC}
-      status={status}
-      active={active}
-      heroRef={heroRef}
-      settingsRef={settingsRef}
-      profileRef={profileRef}
-      onError={onError}
-      fallbackSvg={<BullSceneFallbackSvg />}
-    />
+  const [tier] = useState<MapMotionTier>(() => detectHomepageMapTier());
+  const mapHeadRefs = useRef<Array<SVGCircleElement | null>>([]);
+  const mapTailRefs = useRef<Array<SVGCircleElement | null>>([]);
+  const mapArrivalRingRefs = useRef<Array<SVGCircleElement | null>>([]);
+  const mapArrivalCoreRefs = useRef<Array<SVGCircleElement | null>>([]);
+
+  const activeNodes = useMemo(
+    () => (tier === "basic" ? MAP_NODES.slice(0, 14) : MAP_NODES),
+    [tier],
   );
-}
+  const activeFlashes = useMemo(
+    () => (tier === "basic" ? MAP_FLASHES.slice(0, 4) : MAP_FLASHES),
+    [tier],
+  );
+  const activeRoutes = useMemo(
+    () => (tier === "basic" ? MAP_ROUTES.slice(0, 4) : MAP_ROUTES),
+    [tier],
+  );
+
+  useEffect(() => {
+    if (!active || typeof requestAnimationFrame !== "function") return;
+
+    let rafId = 0;
+    let startMs = 0;
+
+    const step = (now: number) => {
+      if (!startMs) startMs = now;
+      const tSec = (now - startMs) / 1000;
+
+      for (let i = 0; i < activeRoutes.length; i++) {
+        const route = activeRoutes[i];
+        const progress = (tSec / route.durSec + route.phase) % 1;
+        const headEl = mapHeadRefs.current[i];
+        const tailEl = mapTailRefs.current[i];
+        const arrRingEl = mapArrivalRingRefs.current[i];
+        const arrCoreEl = mapArrivalCoreRefs.current[i];
+
+        if (progress <= 0.84) {
+          const u = progress / 0.84;
+          const pt = quadBezierPoint(
+            route.x0,
+            route.y0,
+            route.cx,
+            route.cy,
+            route.x2,
+            route.y2,
+            u,
+          );
+          const uTail = Math.max(0, u - 0.08);
+          const ptTail = quadBezierPoint(
+            route.x0,
+            route.y0,
+            route.cx,
+            route.cy,
+            route.x2,
+            route.y2,
+            uTail,
+          );
+          const fadeInOut =
+            u < 0.08 ? u / 0.08 : u > 0.9 ? Math.max(0.25, (1 - u) / 0.1) : 1;
+
+          if (headEl) {
+            headEl.setAttribute("cx", pt.x.toFixed(1));
+            headEl.setAttribute("cy", pt.y.toFixed(1));
+            headEl.setAttribute("opacity", fadeInOut.toFixed(2));
+          }
+          if (tailEl) {
+            tailEl.setAttribute("cx", ptTail.x.toFixed(1));
+            tailEl.setAttribute("cy", ptTail.y.toFixed(1));
+            tailEl.setAttribute("opacity", (fadeInOut * 0.65).toFixed(2));
+          }
+          if (arrRingEl) arrRingEl.setAttribute("opacity", "0");
+          if (arrCoreEl) arrCoreEl.setAttribute("opacity", "0");
+        } else {
+          const f = (progress - 0.84) / 0.16;
+          if (headEl) headEl.setAttribute("opacity", "0");
+          if (tailEl) tailEl.setAttribute("opacity", "0");
+          if (arrRingEl) {
+            arrRingEl.setAttribute("r", (4.5 + f * 16).toFixed(1));
+            arrRingEl.setAttribute("opacity", Math.max(0, 1 - f).toFixed(2));
+          }
+          if (arrCoreEl) {
+            arrCoreEl.setAttribute("r", (4.8 * (1 - f * 0.5)).toFixed(1));
+            arrCoreEl.setAttribute("opacity", Math.max(0, (1 - f) * 0.95).toFixed(2));
+          }
+        }
+      }
+
+      rafId = requestAnimationFrame(step);
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => {
+      if (rafId && typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(rafId);
+      }
+    };
+  }, [active, activeRoutes]);
+
+  return (
+    <div className="hp-world-wrap" aria-hidden="true">
+      <div className="hp-world-stage">
+        {status !== "error" ? (
+          <img
+            className="hp-world-img"
+            src={WORLD_MAP_SRC}
+            alt=""
+            width={720}
+            height={381}
+            loading="eager"
+            decoding="sync"
+            fetchPriority="high"
+            draggable={false}
+            referrerPolicy="no-referrer"
+            onError={onError}
+          />
+        ) : (
+          <div className="hp-world-fallback" />
+        )}
+
+        <span className="hp-world-sweep" />
+
+        <svg
+          className="hp-world-svg"
+          viewBox="0 0 720 381"
+          preserveAspectRatio="xMidYMid meet"
+        >
+          <defs>
+            <linearGradient id="hpHeroRouteGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#ffae1f" stopOpacity="0.12" />
+              <stop offset="45%" stopColor="#ffd86e" stopOpacity="0.72" />
+              <stop offset="65%" stopColor="#fff4c8" stopOpacity="0.95" />
+              <stop offset="100%" stopColor="#ffae1f" stopOpacity="0.12" />
+            </linearGradient>
+            <radialGradient id="hpMapSparkGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
+              <stop offset="35%" stopColor="#ffe794" stopOpacity="0.96" />
+              <stop offset="100%" stopColor="#ff9a14" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+
+          {activeRoutes.map((route, i) => (
+            <g key={route.id}>
+              <path
+                d={route.d}
+                fill="none"
+                stroke="url(#hpHeroRouteGrad)"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                className="hp-hero-route-path"
+              />
+              <path
+                d={route.d}
+                fill="none"
+                stroke="#fff5c8"
+                strokeOpacity="0.65"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                pathLength={1000}
+                strokeDasharray="120 880"
+                className="hp-hero-route-flow"
+                style={{
+                  animationDelay: `${(-i * 0.9).toFixed(1)}s`,
+                  WebkitAnimationDelay: `${(-i * 0.9).toFixed(1)}s`,
+                }}
+              />
+              <circle
+                ref={(el) => {
+                  mapTailRefs.current[i] = el;
+                }}
+                cx={route.x0}
+                cy={route.y0}
+                r="4.5"
+                fill="url(#hpMapSparkGrad)"
+                opacity="0"
+              />
+              <circle
+                ref={(el) => {
+                  mapHeadRefs.current[i] = el;
+                }}
+                cx={route.x0}
+                cy={route.y0}
+                r="7.8"
+                fill="url(#hpMapSparkGrad)"
+                opacity="0"
+              />
+              <circle
+                ref={(el) => {
+                  mapArrivalRingRefs.current[i] = el;
+                }}
+                cx={route.x2}
+                cy={route.y2}
+                r="6"
+                fill="none"
+                stroke="#ffe999"
+                strokeWidth="2.2"
+                opacity="0"
+              />
+              <circle
+                ref={(el) => {
+                  mapArrivalCoreRefs.current[i] = el;
+                }}
+                cx={route.x2}
+                cy={route.y2}
+                r="4"
+                fill="#ffffff"
+                opacity="0"
+              />
+            </g>
+          ))}
+
+          {activeFlashes.map((flash) => (
+            <g
+              key={flash.id}
+              className="hp-map-flash"
+              style={{
+                animationDelay: flash.delay,
+                WebkitAnimationDelay: flash.delay,
+                animationDuration: flash.dur,
+                WebkitAnimationDuration: flash.dur,
+              }}
+            >
+              <circle
+                cx={flash.cx}
+                cy={flash.cy}
+                r="11"
+                fill="none"
+                stroke="#ffdc78"
+                strokeWidth="1.6"
+              />
+              <circle cx={flash.cx} cy={flash.cy} r="5.5" fill="url(#hpMapSparkGrad)" />
+            </g>
+          ))}
+
+          {activeNodes.map((node) => (
+            <g
+              key={node.id}
+              className={node.major ? "hp-map-node hp-map-node--major" : "hp-map-node"}
+              style={{
+                animationDelay: node.delay,
+                WebkitAnimationDelay: node.delay,
+                animationDuration: node.dur,
+                WebkitAnimationDuration: node.dur,
+              }}
+            >
+              <circle
+                cx={node.cx}
+                cy={node.cy}
+                r={node.major ? node.r * 3.1 : node.r * 2.4}
+                fill="#ffba30"
+                opacity={node.major ? 0.36 : 0.22}
+              />
+              <circle
+                cx={node.cx}
+                cy={node.cy}
+                r={node.r}
+                fill={node.major ? "#ffffff" : "#ffefad"}
+              />
+            </g>
+          ))}
+        </svg>
+      </div>
+    </div>
+  );
+});
 
 function CoinsStackSvg() {
   const stackLevels = [132, 117, 102, 87, 72, 57];
@@ -738,15 +1142,12 @@ export default function HomepageDesign({
   );
   const [pressedControl, setPressedControl] = useState<string | null>(null);
   const pressTimerRef = useRef<number | null>(null);
-  const heroRef = useRef<HTMLElement | null>(null);
-  const settingsRef = useRef<HTMLButtonElement | null>(null);
-  const profileRef = useRef<HTMLDivElement | null>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [coinsImgFailed, setCoinsImgFailed] = useState(false);
-  const [bullImgFailed, setBullImgFailed] = useState(false);
-  const bullDecodeStatus = useDecodedAsset(HERO_BULL_SRC);
+  const [mapImgFailed, setMapImgFailed] = useState(false);
+  const mapDecodeStatus = useDecodedAsset(WORLD_MAP_SRC);
   const coinsDecodeStatus = useDecodedAsset(BALANCE_COINS_SRC);
-  const effectiveBullStatus: DecodedAssetStatus = bullImgFailed ? "error" : bullDecodeStatus;
+  const effectiveMapStatus: DecodedAssetStatus = mapImgFailed ? "error" : mapDecodeStatus;
   const effectiveCoinsStatus: DecodedAssetStatus = coinsImgFailed ? "error" : coinsDecodeStatus;
 
   useEffect(() => {
@@ -814,20 +1215,16 @@ export default function HomepageDesign({
     >
       <BackgroundSilkSwirls />
 
-      <header ref={heroRef} className="hp-hero">
-        <GoldenBullShowcase
-          status={effectiveBullStatus}
+      <header className="hp-hero">
+        <StationsHeroWorldMap
+          status={effectiveMapStatus}
           active={motionEnabled}
-          heroRef={heroRef}
-          settingsRef={settingsRef}
-          profileRef={profileRef}
           onError={() => {
-            decodedAssetStatus.set(HERO_BULL_SRC, "error");
-            setBullImgFailed(true);
+            decodedAssetStatus.set(WORLD_MAP_SRC, "error");
+            setMapImgFailed(true);
           }}
         />
         <button
-          ref={settingsRef}
           type="button"
           className={`hp-settings-button${pressedControl === "settings" ? " is-pressed" : ""}`}
           onTouchStart={() => triggerPress("settings")}
@@ -845,7 +1242,7 @@ export default function HomepageDesign({
           <Icon name="settings" size={26} />
         </button>
 
-        <div ref={profileRef} className={`hp-profile${pressedControl === "profile" ? " is-pressed" : ""}`}>
+        <div className={`hp-profile${pressedControl === "profile" ? " is-pressed" : ""}`}>
           <button
             type="button"
             className="hp-profile-main"

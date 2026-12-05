@@ -227,42 +227,116 @@
   height: clamp(21px, 5.4vw, 24px);
 }
 
-/* 3D Three.js Golden Bull Stage (positioned cleanly behind .hp-settings-button z-index 8) */
-.hp-bull3d-viewport {
+/* Interactive Golden World Map (exact sizing & style from Stations page) */
+.hp-world-wrap {
   position: absolute;
   top: -14px;
+  left: -2%;
+  right: 2%;
+  height: 140px;
+  height: clamp(135px, 36vw, 206px);
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  -webkit-box-align: start;
+  -webkit-align-items: flex-start;
+  align-items: flex-start;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.98) 62%, transparent 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.98) 62%, transparent 100%);
+}
+.hp-world-stage {
+  position: relative;
+  width: 265px;
+  height: 140px;
+  width: clamp(255px, 68vw, 390px);
+  height: clamp(135px, 36vw, 206px);
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.hp-world-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.78;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  -webkit-animation: hpMapBreathe 4.6s ease-in-out infinite alternate;
+  animation: hpMapBreathe 4.6s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+.hp-world-fallback {
+  width: 100%;
+  height: 100%;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(circle, #ffb835 1px, transparent 1.7px),
+    radial-gradient(circle, rgba(255, 206, 100, 0.6) 1px, transparent 1.7px);
+  background-size: 11px 11px, 16px 16px;
+  background-position: 0 0, 5px 5px;
+}
+.hp-world-sweep {
+  position: absolute;
+  top: -15%;
+  bottom: -15%;
+  left: 0;
+  width: 44%;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(255, 214, 96, 0.08) 38%,
+    rgba(255, 245, 198, 0.28) 50%,
+    rgba(255, 214, 96, 0.08) 62%,
+    transparent 100%
+  );
+  -webkit-animation: hpWorldSweep 5.8s ease-in-out infinite;
+  animation: hpWorldSweep 5.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+.hp-world-svg {
+  position: absolute;
+  top: 0;
   left: 0;
   width: 100%;
-  height: 214px;
-  height: clamp(200px, 28dvh, 260px);
-  z-index: 4;
-  pointer-events: none;
-  background: transparent;
+  height: 100%;
+  display: block;
   overflow: visible;
-}
-.hp-bull3d-canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-  pointer-events: none;
-  background: transparent;
-  -webkit-transform: translateZ(0);
-  transform: translateZ(0);
-}
-.hp-bull3d-fallback {
-  position: absolute;
-  top: 26px;
-  left: 16px;
-  left: calc(var(--hp-gutter) + 12px);
-  width: 108px;
-  height: 78px;
   pointer-events: none;
 }
-.hp-bull-fallback-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-  pointer-events: none;
+.hp-hero-route-path {
+  -webkit-animation: hpRoutePulse 3.6s ease-in-out infinite alternate;
+  animation: hpRoutePulse 3.6s ease-in-out infinite alternate;
+}
+.hp-hero-route-flow {
+  -webkit-animation: hpRouteFlowDash 3.2s linear infinite;
+  animation: hpRouteFlowDash 3.2s linear infinite;
+  will-change: stroke-dashoffset;
+}
+.hp-map-flash {
+  -webkit-transform-origin: center center;
+  transform-origin: center center;
+  -webkit-animation: hpMapRandomFlash 3.2s ease-out infinite;
+  animation: hpMapRandomFlash 3.2s ease-out infinite;
+  will-change: opacity;
+}
+.hp-map-node {
+  -webkit-animation: hpMapNodeBlink 2.4s ease-in-out infinite alternate;
+  animation: hpMapNodeBlink 2.4s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+.hp-map-node--major {
+  -webkit-animation: hpMapMajorPulse 1.8s ease-in-out infinite alternate;
+  animation: hpMapMajorPulse 1.8s ease-in-out infinite alternate;
 }
 
 /* Profile Card (top right) */
@@ -2068,5 +2142,80 @@ div.hp-announcement.is-pressed {
     opacity: 0.92;
     transform: scale3d(1.04, 1.04, 1);
   }
+}
+
+@-webkit-keyframes hpMapBreathe {
+  0% { opacity: 0.62; }
+  100% { opacity: 0.92; }
+}
+@keyframes hpMapBreathe {
+  0% { opacity: 0.62; }
+  100% { opacity: 0.92; }
+}
+
+@-webkit-keyframes hpWorldSweep {
+  0% { -webkit-transform: translate3d(-110%, 0, 0); transform: translate3d(-110%, 0, 0); opacity: 0; }
+  20% { opacity: 0.85; }
+  80% { opacity: 0.85; }
+  100% { -webkit-transform: translate3d(260%, 0, 0); transform: translate3d(260%, 0, 0); opacity: 0; }
+}
+@keyframes hpWorldSweep {
+  0% { transform: translate3d(-110%, 0, 0); opacity: 0; }
+  20% { opacity: 0.85; }
+  80% { opacity: 0.85; }
+  100% { transform: translate3d(260%, 0, 0); opacity: 0; }
+}
+
+@-webkit-keyframes hpMapNodeBlink {
+  0% { opacity: 0.18; }
+  55% { opacity: 1; }
+  100% { opacity: 0.32; }
+}
+@keyframes hpMapNodeBlink {
+  0% { opacity: 0.18; }
+  55% { opacity: 1; }
+  100% { opacity: 0.32; }
+}
+
+@-webkit-keyframes hpMapMajorPulse {
+  0% { opacity: 0.42; }
+  50% { opacity: 1; }
+  100% { opacity: 0.55; }
+}
+@keyframes hpMapMajorPulse {
+  0% { opacity: 0.42; }
+  50% { opacity: 1; }
+  100% { opacity: 0.55; }
+}
+
+@-webkit-keyframes hpMapRandomFlash {
+  0%, 58% { opacity: 0; }
+  66% { opacity: 0.95; }
+  84% { opacity: 0.25; }
+  100% { opacity: 0; }
+}
+@keyframes hpMapRandomFlash {
+  0%, 58% { opacity: 0; }
+  66% { opacity: 0.95; }
+  84% { opacity: 0.25; }
+  100% { opacity: 0; }
+}
+
+@-webkit-keyframes hpRoutePulse {
+  0% { opacity: 0.38; }
+  100% { opacity: 0.96; }
+}
+@keyframes hpRoutePulse {
+  0% { opacity: 0.38; }
+  100% { opacity: 0.96; }
+}
+
+@-webkit-keyframes hpRouteFlowDash {
+  0% { stroke-dashoffset: 1000; }
+  100% { stroke-dashoffset: 0; }
+}
+@keyframes hpRouteFlowDash {
+  0% { stroke-dashoffset: 1000; }
+  100% { stroke-dashoffset: 0; }
 }
 
